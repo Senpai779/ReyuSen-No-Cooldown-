@@ -1,0 +1,83 @@
+
+local lp = game.Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+
+if not hookfunction then
+    lp:Kick("Seu exploit não suporta hookfunction. Tente outro executor. ("..identifyexecutor()..")")
+    return
+end
+
+-- Variável de controle
+local enabled = false
+
+-- GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "CooldownBypassUI"
+screenGui.Parent = CoreGui
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 120, 0, 40)
+button.Position = UDim2.new(0, 20, 0, 200)
+button.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Font = Enum.Font.SourceSansBold
+button.TextSize = 20
+button.Text = "Bypass OFF"
+button.Parent = screenGui
+
+-- Função para atualizar botão
+local function updateButton()
+    if enabled then
+        button.Text = "Bypass ON"
+        button.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+    else
+        button.Text = "Bypass OFF"
+        button.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+    end
+end
+
+-- Hooks
+local oldWait
+oldWait = hookfunction(wait, function(seconds)
+    if enabled then
+        return oldWait(0)
+    else
+        return oldWait(seconds)
+    end
+end)
+
+local oldTaskWait
+oldTaskWait = hookfunction(task.wait, function(seconds)
+    if enabled then
+        return oldTaskWait(0)
+    else
+        return oldTaskWait(seconds)
+    end
+end)
+
+local oldTick
+oldTick = hookfunction(tick, function()
+    if enabled then
+        return 0
+    else
+        return oldTick()
+    end
+end)
+
+local oldClock
+oldClock = hookfunction(os.clock, function()
+    if enabled then
+        return 0
+    else
+        return oldClock()
+    end
+end)
+
+-- Clique no botão
+button.MouseButton1Click:Connect(function()
+    enabled = not enabled
+    updateButton()
+end)
+
+print("Bypass de cooldown carregado com botão ON/OFF.")
+updateButton()
